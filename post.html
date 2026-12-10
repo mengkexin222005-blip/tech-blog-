@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Byte Notes</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+  <script src="config.js"></script>
+  <script src="umami-loader.js"></script>
+</head>
+<body>
+  <div id="setup-banner" hidden>Umami isn't connected yet. Edit <code>config.js</code> with your Umami URL and Website ID.</div>
+  <header>
+    <div class="wrap">
+      <a class="logo" href="index.html">Byte<span>Notes</span></a>
+      <nav><a href="index.html">Articles</a><a href="#subscribe">Subscribe</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <article id="article"></article>
+
+    <div class="share" id="share">
+      <span class="meta" style="align-self:center">Share:</span>
+      <button class="chip" data-network="facebook">Facebook</button>
+      <button class="chip" data-network="x">X</button>
+      <button class="chip" data-network="copy-link">Copy link</button>
+      <button class="chip" id="like">👍 Helpful</button>
+    </div>
+
+    <div class="box" id="subscribe">
+      <strong>Liked this post?</strong>
+      <div class="meta">Get the next one by email.</div>
+      <form id="subscribe-form">
+        <input type="email" placeholder="you@example.com" required>
+        <button class="btn" type="submit">Subscribe</button>
+      </form>
+      <div class="meta" id="subscribe-ok" hidden style="margin-top:10px;color:var(--accent)">Subscribed! (Demo only, nothing is sent.)</div>
+    </div>
+  </main>
+
+  <footer><div class="wrap"><a href="index.html">← All articles</a></div></footer>
+
+  <script src="posts.js"></script>
+  <script>
+    var slug = new URLSearchParams(location.search).get("slug");
+    var post = window.POSTS.find(function (p) { return p.slug === slug; }) || window.POSTS[0];
+    document.title = post.title + " · Byte Notes";
+
+    var html = '<div class="meta"><span class="cat">' + post.category + '</span> · ' + post.date + ' · ' + post.minutes + ' min read</div>' +
+               '<h1>' + post.title + '</h1>';
+    post.body.forEach(function (b) { html += '<' + b[0] + '>' + b[1] + '</' + b[0] + '>'; });
+    document.getElementById("article").innerHTML = html;
+
+    function track(name, data) { if (window.umami) window.umami.track(name, data); }
+
+    // Share buttons and "Helpful" button
+    document.getElementById("share").addEventListener("click", function (e) {
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      if (btn.id === "like") {
+        track("post-helpful", { post: post.slug });
+        btn.textContent = "👍 Thanks!";
+        btn.disabled = true;
+      } else {
+        track("share-click", { post: post.slug, network: btn.dataset.network });
+        btn.textContent = "Shared ✓";
+      }
+    });
+
+    // Newsletter
+    document.getElementById("subscribe-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      track("newsletter-signup", { page: post.slug });
+      document.getElementById("subscribe-ok").hidden = false;
+      this.reset();
+    });
+
+    // Reading depth: send one event the first time the reader passes 50% and 90% of the article
+    var sent = {};
+    window.addEventListener("scroll", function () {
+      var a = document.getElementById("article");
+      var seen = (window.scrollY + window.innerHeight - a.offsetTop) / a.offsetHeight;
+      [50, 90].forEach(function (pct) {
+        if (seen >= pct / 100 && !sent[pct]) {
+          sent[pct] = true;
+          track("read-depth", { post: post.slug, percent: pct });
+        }
+      });
+    }, { passive: true });
+  </script>
+</body>
+</html>

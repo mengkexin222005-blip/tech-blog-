@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Byte Notes · A student tech blog</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+  <!-- Umami tracking: set your URL and Website ID in config.js -->
+  <script src="config.js"></script>
+  <script src="umami-loader.js"></script>
+</head>
+<body>
+  <div id="setup-banner" hidden>Umami isn't connected yet. Edit <code>config.js</code> with your Umami URL and Website ID.</div>
+  <header>
+    <div class="wrap">
+      <a class="logo" href="index.html">Byte<span>Notes</span></a>
+      <nav><a href="index.html">Articles</a><a href="#subscribe" data-umami-event="nav-subscribe">Subscribe</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <h1>Notes on code, servers and small gadgets.</h1>
+      <p>A student tech blog. Short, practical posts you can finish in one coffee.</p>
+    </div>
+    <div id="post-list"></div>
+
+    <div class="box" id="subscribe">
+      <strong>Get new posts by email</strong>
+      <div class="meta">One email a week. No spam.</div>
+      <form id="subscribe-form">
+        <input type="email" placeholder="you@example.com" required>
+        <button class="btn" type="submit">Subscribe</button>
+      </form>
+      <div class="meta" id="subscribe-ok" hidden style="margin-top:10px;color:var(--accent)">Subscribed! (Demo only, nothing is sent.)</div>
+    </div>
+  </main>
+
+  <footer><div class="wrap">Byte Notes is a fictional blog, made to demo Umami web analytics.</div></footer>
+
+  <script src="posts.js"></script>
+  <script>
+    var list = document.getElementById("post-list");
+    window.POSTS.forEach(function (p) {
+      var el = document.createElement("div");
+      el.className = "post-item";
+      el.innerHTML =
+        '<div class="meta"><span class="cat">' + p.category + '</span> · ' + p.date + ' · ' + p.minutes + ' min read</div>' +
+        '<h2><a href="post.html?slug=' + p.slug + '" data-umami-event="open-post" data-umami-event-post="' + p.slug + '">' + p.title + '</a></h2>' +
+        '<p>' + p.excerpt + '</p>' +
+        '<a class="more" href="post.html?slug=' + p.slug + '" data-umami-event="read-more" data-umami-event-post="' + p.slug + '">Read more →</a>';
+      list.appendChild(el);
+    });
+    document.getElementById("subscribe-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (window.umami) window.umami.track("newsletter-signup", { page: "home" });
+      document.getElementById("subscribe-ok").hidden = false;
+      this.reset();
+    });
+  </script>
+</body>
+</html>
